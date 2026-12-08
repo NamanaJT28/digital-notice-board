@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PasswordInput from "../components/PasswordInput.jsx";
 import api, { errMsg } from "../api";
 import { useAuth } from "../context/AuthContext.jsx";
 import Navbar from "../components/Navbar.jsx";
@@ -108,7 +109,7 @@ function Users() {
             <input required type="number" min="1" max="8" placeholder="Semester" value={f.semester} onChange={(e) => set("semester", e.target.value)} />
           </>
         )}
-        <input required type="password" minLength={6} placeholder="Initial password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+        <PasswordInput required minLength={6} placeholder="Initial password" value={f.password} onChange={(e) => set("password", e.target.value)} />
         <select required value={f.department} onChange={(e) => set("department", e.target.value)}>
           <option value="">Department</option>
           {depts.map((d) => <option key={d._id} value={d._id}>{d.code}</option>)}
