@@ -181,3 +181,8 @@ legend { font-size: 14px; font-weight: 600; }
 .file-list { list-style: none; padding: 0; margin: 8px 0 0; }
 .file-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px; }
 .link-btn { background: none; border: 0; color: var(--red); cursor: pointer; font: inherit; font-weight: 600; }
+
+/* Password show/hide button */
+.pw-wrap { position: relative; margin-top: 6px; }
+.pw-wrap input { margin-top: 0; padding-right: 46px; }
+.pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; font-size: 18px; padding: 6px 8px; line-height: 1; }
