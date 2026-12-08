@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PasswordInput from "../components/PasswordInput.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import api, { errMsg } from "../api";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -83,10 +84,10 @@ export default function Register() {
         )}
 
         <label>Password
-          <input required type="password" minLength={6} value={f.password} onChange={(e) => set("password", e.target.value)} />
+          <PasswordInput required minLength={6} value={f.password} onChange={(e) => set("password", e.target.value)} />
         </label>
         <label>Confirm password
-          <input required type="password" minLength={6} value={f.confirm} onChange={(e) => set("confirm", e.target.value)} />
+          <PasswordInput required minLength={6} value={f.confirm} onChange={(e) => set("confirm", e.target.value)} />
         </label>
 
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Creating..." : "Create account"}</button>
