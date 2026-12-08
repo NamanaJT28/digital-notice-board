@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PasswordInput from "../components/PasswordInput.jsx";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { errMsg } from "../api";
@@ -62,7 +63,7 @@ export default function Login() {
           <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </label>
         <label>Password
-          <input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Logging in..." : "Log in"}</button>
         <p className="auth-alt muted">New here? <Link to="/register">Create an account</Link></p>
@@ -70,3 +71,4 @@ export default function Login() {
     </AuthShell>
   );
 }
+
