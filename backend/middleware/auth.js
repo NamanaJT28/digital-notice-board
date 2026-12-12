@@ -10,6 +10,7 @@ async function protect(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).populate("department");
     if (!user || !user.isActive) return res.status(401).json({ message: "Account not found" });
+    if (user.status === "pending" || user.status === "rejected") return res.status(403).json({ message: "Your account is not approved yet" });
     req.user = user;
     next();
   } catch {
