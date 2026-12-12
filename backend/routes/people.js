@@ -7,7 +7,8 @@ router.use(protect, allow("teacher"));
 
 router.get("/", async (req, res) => {
   const department = req.user.department?._id;
-  const base = { department, isActive: true };
+ const base = { department, isActive: true, status: { $nin: ["pending", "rejected"] } };
+
   const [hods, students] = await Promise.all([
     User.find({ ...base, role: "hod" }).select("name email").sort({ name: 1 }),
     User.find({ ...base, role: "student" }).select("name email usn semester").sort({ semester: 1, name: 1 }),
