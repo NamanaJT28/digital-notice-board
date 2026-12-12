@@ -66,14 +66,14 @@ export default function Register() {
         <p className="muted">It takes a minute. Use the email you will log in with.</p>
         {error && <p className="error">{error}</p>}
 
-        <label>I am a
-          <select value={f.role} onChange={(e) => set("role", e.target.value)}>
-            <option value="student">Student</option>
-            <option value="teacher">Teacher</option>
-            <option value="hod">HOD</option>
-            {needsAdmin && <option value="admin">Principal (first-time setup)</option>}
-          </select>
-        </label>
+        {needsAdmin && (
+          <label>I am a
+            <select value={f.role} onChange={(e) => set("role", e.target.value)}>
+              <option value="student">Student</option>
+              <option value="admin">Admin (first-time setup)</option>
+            </select>
+          </label>
+        )}
 
         <label>Full name
           <input required value={f.name} onChange={(e) => set("name", e.target.value)} />

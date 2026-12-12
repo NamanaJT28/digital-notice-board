@@ -7,12 +7,16 @@ const { protect } = require("../middleware/auth");
 
 const signToken = (user) => jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-// GET /api/auth/setup-status
+// GET /api/auth/setup-status -> tells the register page whether the first Admin account is still needed
 router.get("/setup-status", async (req, res) => {
   res.json({ needsAdmin: !(await User.exists({ role: "admin" })) });
 });
 
-// POST /api/auth/register
+// POST /api/auth/register  -> saves whatever the person typed into MongoDB
+//   student: { name, email, password, department, semester, usn (optional) }
+//   teacher: { name, email, password, department }
+//   hod:     { name, email, password, department }
+//   admin:   { name, email, password }   (only allowed while NO admin exists yet)
 router.post("/register", async (req, res) => {
   try {
     const { name, email, usn, password, role, department, semester } = req.body;
@@ -20,7 +24,7 @@ router.post("/register", async (req, res) => {
     if (!name || !name.trim()) return res.status(400).json({ message: "Name is required" });
     if (!password || password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
     if (!["student", "teacher", "hod", "admin"].includes(role)) return res.status(400).json({ message: "Choose a valid role" });
-if (role === "student") return res.status(400).json({ message: "Students must register from the student registration form" });
+    if (role !== "admin") return res.status(400).json({ message: "Students register from the student form. Teachers and HODs are created by the Principal/Admin." });
 
     if (role === "admin" && (await User.exists({ role: "admin" }))) {
       return res.status(403).json({ message: "An admin already exists. Ask the admin to create your account." });
@@ -34,11 +38,6 @@ if (role === "student") return res.status(400).json({ message: "Students must re
       if (!(await Department.exists({ _id: department }))) return res.status(400).json({ message: "Department not found" });
     }
 
-    // Only ONE HOD is allowed per department
-    if (role === "hod" && (await User.exists({ role: "hod", department }))) {
-      return res.status(400).json({ message: "An HOD already exists for this department" });
-    }
-
     const user = await User.create({
       name: name.trim(),
       email: email && email.trim() ? email.trim().toLowerCase() : undefined,
@@ -47,7 +46,7 @@ if (role === "student") return res.status(400).json({ message: "Students must re
       role,
       department: role === "admin" ? undefined : department,
       semester: role === "student" && semester ? Number(semester) : undefined,
-      canPublishCollegeWide: false,
+      canPublishCollegeWide: false, // an admin can grant this to a HOD later
     });
 
     await user.populate("department");
@@ -56,7 +55,8 @@ if (role === "student") return res.status(400).json({ message: "Students must re
     res.status(400).json({ message: e.code === 11000 ? "This Email or USN is already registered" : e.message });
   }
 });
-// POST /api/auth/register-student -> the SERVER sets role = "student" and status = "pending"
+
+// POST /api/auth/register-student -> the SERVER sets role = "student" and status = "pending" (the browser cannot change them)
 router.post("/register-student", async (req, res) => {
   try {
     const { name, email, usn, password, department, semester } = req.body;
@@ -83,7 +83,8 @@ router.post("/register-student", async (req, res) => {
     res.status(400).json({ message: e.code === 11000 ? "This Email or USN is already registered" : e.message });
   }
 });
-// POST /api/auth/login
+
+// POST /api/auth/login  { identifier: email, password, role: "admin" | "hod" | "student" }
 router.post("/login", async (req, res) => {
   const { identifier, password, role } = req.body;
   if (!identifier || !password) return res.status(400).json({ message: "Enter USN/Email and password" });
@@ -96,16 +97,20 @@ router.post("/login", async (req, res) => {
   if (!user || !user.isActive || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ message: "Invalid email or password" });
   }
-  if (role && user.role !== role) {
-    const names = { admin: "Principal", hod: "HOD", teacher: "Teacher", student: "Student" };
+  const staffRoles = ["admin", "hod", "teacher"];
+  const wrongTab = role === "staff" ? !staffRoles.includes(user.role) : role && user.role !== role;
+  if (wrongTab) {
+    const names = { admin: "Principal", hod: "HOD", teacher: "Teacher", student: "Student", staff: "Admin / Staff" };
     return res.status(403).json({ message: `This account is not a ${names[role]} account. Choose the correct login tab.` });
   }
-if (user.role === "student" && user.status === "pending") {
+
+  if (user.role === "student" && user.status === "pending") {
     return res.status(403).json({ message: "Your registration is pending. Please wait for the Principal/Admin to approve your account." });
   }
   if (user.role === "student" && user.status === "rejected") {
     return res.status(403).json({ message: "Your registration was rejected by the Principal/Admin. Please contact the college office." });
   }
+
   res.json({ token: signToken(user), user: user.toSafeJSON() });
 });
 

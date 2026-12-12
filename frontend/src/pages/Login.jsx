@@ -5,30 +5,24 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { errMsg } from "../api";
 import AuthShell from "../components/AuthShell.jsx";
 
-const HOME = { student: "/student", teacher: "/teacher", hod: "/hod", admin: "/admin" };
-const ROLES = [
-  { key: "admin", label: "Principal" },
-  { key: "hod", label: "HOD" },
-  { key: "teacher", label: "Teacher" },
-  { key: "student", label: "Student" },
-];
+const HOME = { student: "/student", teacher: "/teacher", hod: "/hod", principal: "/principal", admin: "/admin" };
 
+// One login for everyone. The server finds the person's role from their account,
+// and the app opens only the portal that belongs to that role.
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [role, setRole] = useState("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const roleLabel = ROLES.find((r) => r.key === role).label;
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      const user = await login(email, password, role);
+      const user = await login(email, password); // no role is sent
       navigate(HOME[user.role]);
     } catch (err) {
       setError(errMsg(err));
@@ -40,23 +34,8 @@ export default function Login() {
   return (
     <AuthShell>
       <form className="auth-form" onSubmit={submit}>
-        <h1>{roleLabel} login</h1>
-        <p className="muted">Sign in with the email you registered with.</p>
-
-        <div className="seg" role="tablist" aria-label="Login as">
-          {ROLES.map((r) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={role === r.key}
-              key={r.key}
-              className={role === r.key ? "on" : ""}
-              onClick={() => { setRole(r.key); setError(""); }}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
+        <h1>Welcome back</h1>
+        <p className="muted">Log in with your email and password.</p>
 
         {error && <p className="error">{error}</p>}
         <label>Email
@@ -66,9 +45,9 @@ export default function Login() {
           <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Logging in..." : "Log in"}</button>
-        <p className="auth-alt muted">New here? <Link to="/register">Create an account</Link></p>
+        <p className="auth-alt muted">New student? <Link to="/register">Register here</Link></p>
+        <p className="auth-alt muted">Teachers and HODs: your account is created by the Principal/Admin.</p>
       </form>
     </AuthShell>
   );
 }
-

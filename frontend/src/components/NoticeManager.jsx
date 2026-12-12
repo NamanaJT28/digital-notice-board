@@ -10,7 +10,7 @@ export default function NoticeManager({ user }) {
   const [departments, setDepartments] = useState([]);
   const [editing, setEditing] = useState(null); // null | "new" | notice
   const [tab, setTab] = useState("active");
-  const isAdmin = user.role === "admin";
+  const isAdmin = ["admin", "principal"].includes(user.role);
 
   const load = () => api.get("/notices/manage").then((r) => setNotices(r.data));
   useEffect(() => {

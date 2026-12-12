@@ -9,7 +9,7 @@ const populate = (q) => q.populate("departments", "name code").populate("created
 
 // Can this user edit/delete this notice?
 function canModify(user, notice) {
-  if (user.role === "admin") return true;
+  if (user.role === "admin" || user.role === "principal") return true;
   if (user.role === "hod") {
     return String(notice.ownerDepartment) === String(user.department?._id);
   }
@@ -115,7 +115,7 @@ router.get("/feed", async (req, res) => {
 });
 
 // GET /api/notices/manage -> HOD: own department's notices; admin: all (including expired history)
-router.get("/manage", allow("hod", "teacher", "admin"), async (req, res) => {
+router.get("/manage", allow("hod", "teacher", "principal", "admin"), async (req, res) => {
   const filter =
     req.user.role === "hod" ? { ownerDepartment: req.user.department._id } :
     req.user.role === "teacher" ? { createdBy: req.user._id } : {};
@@ -123,13 +123,13 @@ router.get("/manage", allow("hod", "teacher", "admin"), async (req, res) => {
   res.json(notices);
 });
 
-router.post("/", allow("hod", "teacher", "admin"), async (req, res) => {
+router.post("/", allow("hod", "teacher", "principal", "admin"), async (req, res) => {
   try {
     const data = buildNotice(req.user, req.body);
     const files = cleanFiles(req.body.newFiles);
     if (files.length > MAX_FILES) throw new Error(`You can attach up to ${MAX_FILES} files`);
     data.createdBy = req.user._id;
-    data.ownerDepartment = req.user.role !== "admin" ? req.user.department._id : undefined;
+    data.ownerDepartment = !["admin", "principal"].includes(req.user.role) ? req.user.department._id : undefined;
     const notice = await Notice.create(data);
     await addFiles(notice, files, req.user._id);
     res.status(201).json(notice);
@@ -138,7 +138,7 @@ router.post("/", allow("hod", "teacher", "admin"), async (req, res) => {
   }
 });
 
-router.put("/:id", allow("hod", "teacher", "admin"), async (req, res) => {
+router.put("/:id", allow("hod", "teacher", "principal", "admin"), async (req, res) => {
   const notice = await Notice.findById(req.params.id);
   if (!notice) return res.status(404).json({ message: "Notice not found" });
   if (!canModify(req.user, notice)) return res.status(403).json({ message: "You cannot edit this notice" });
@@ -161,7 +161,7 @@ router.put("/:id", allow("hod", "teacher", "admin"), async (req, res) => {
 });
 
 // PATCH /api/notices/:id/toggle -> admin activates/deactivates
-router.patch("/:id/toggle", allow("admin"), async (req, res) => {
+router.patch("/:id/toggle", allow("principal", "admin"), async (req, res) => {
   const notice = await Notice.findById(req.params.id);
   if (!notice) return res.status(404).json({ message: "Notice not found" });
   notice.isActive = !notice.isActive;
@@ -169,7 +169,7 @@ router.patch("/:id/toggle", allow("admin"), async (req, res) => {
   res.json(notice);
 });
 
-router.delete("/:id", allow("hod", "teacher", "admin"), async (req, res) => {
+router.delete("/:id", allow("hod", "teacher", "principal", "admin"), async (req, res) => {
   const notice = await Notice.findById(req.params.id);
   if (!notice) return res.status(404).json({ message: "Notice not found" });
   if (!canModify(req.user, notice)) return res.status(403).json({ message: "You cannot delete this notice" });

@@ -5,7 +5,7 @@ export default function NoticeCard({ notice, actions, showSender }) {
   const d = daysLeft(notice.expiryDate);
   const status = statusOf(notice);
   const badgeClass = d < 0 ? "badge-red" : d <= 3 ? "badge-orange" : "badge-green";
-  const roleName = { admin: "Principal", hod: "HOD", teacher: "Teacher" };
+  const roleName = { admin: "Admin", principal: "Principal", hod: "HOD", teacher: "Teacher" };
   const sems = notice.semesters?.length ? `Sem ${notice.semesters.join(", ")}` : "All semesters";
   const dept = notice.isCollegeWide ? "College-wide" : notice.departments.map((x) => x.code).join(", ");
 

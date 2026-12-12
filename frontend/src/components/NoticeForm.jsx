@@ -34,8 +34,8 @@ export default function NoticeForm({ initial, departments, categories, user, onS
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const locked = user.role !== "admin"; // HOD and teacher can only target their own department
-  const canCollegeWide = user.role === "admin" || (user.role === "hod" && user.canPublishCollegeWide);
+  const locked = !["admin", "principal"].includes(user.role); // HOD and teacher can only target their own department
+  const canCollegeWide = ["admin", "principal"].includes(user.role) || (user.role === "hod" && user.canPublishCollegeWide);
   const toggleSem = (n) =>
     set("semesters", f.semesters.includes(n) ? f.semesters.filter((x) => x !== n) : [...f.semesters, n]);
 

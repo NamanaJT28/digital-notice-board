@@ -4,9 +4,10 @@ import { useAuth } from "../context/AuthContext.jsx";
 import Navbar from "../components/Navbar.jsx";
 import NoticeCard from "../components/NoticeCard.jsx";
 import NoticeManager from "../components/NoticeManager.jsx";
+import Messages from "../components/Messages.jsx";
 import { CATEGORIES, iconFor, daysLeft, expiryLabel } from "../utils";
 
-const TABS = ["Notices", "My notices", "My Department"];
+const TABS = ["Notices", "My notices", "My Department", "Messages"];
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
@@ -27,7 +28,7 @@ export default function TeacherDashboard() {
           ))}
         </div>
 
-        {view === "Notices" ? <Notices user={user} /> : view === "My notices" ? <NoticeManager user={user} /> : <People />}
+        {view === "Notices" ? <Notices user={user} /> : view === "My notices" ? <NoticeManager user={user} /> : view === "Messages" ? <Messages user={user} /> : <People />}
       </main>
     </>
   );
@@ -75,7 +76,8 @@ function Notices({ user }) {
         <input placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
         <select value={from} onChange={(e) => setFrom(e.target.value)}>
           <option value="all">All senders</option>
-          <option value="admin">Principal</option>
+          <option value="principal">Principal</option>
+          <option value="admin">Admin</option>
           <option value="hod">HOD</option>
           <option value="teacher">Teacher</option>
         </select>

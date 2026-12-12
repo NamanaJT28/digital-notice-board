@@ -1,19 +1,16 @@
-
 const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const { protect, allow } = require("../middleware/auth");
 
-// Only the Principal/Admin can create accounts. There is no public sign-up.
+// Only the Admin can create accounts (teacher, HOD, principal). Students register themselves and wait for approval.
 router.use(protect, allow("admin"));
 
 router.get("/", async (req, res) => {
-  
   const filter = req.query.role
     ? { role: req.query.role }
     : { role: { $ne: "admin" } };
-  if (req.query.status) filter.status = req.query.status;
-
+  if (req.query.status) filter.status = req.query.status; // e.g. ?role=student&status=pending
 
   const users = await User.find(filter)
     .select("-password")
@@ -35,9 +32,9 @@ router.post("/", async (req, res) => {
     canPublishCollegeWide
   } = req.body;
 
-  if (!["student", "teacher", "hod"].includes(role))
+  if (!["student", "teacher", "hod", "principal"].includes(role))
     return res.status(400).json({
-      message: "Role must be student, teacher or hod"
+      message: "Role must be student, teacher, hod or principal"
     });
 
   if (!password || password.length < 6)
@@ -45,7 +42,7 @@ router.post("/", async (req, res) => {
       message: "Password must be at least 6 characters"
     });
 
-  if (!department)
+  if (role !== "principal" && !department)
     return res.status(400).json({
       message: "Department is required"
     });
@@ -54,6 +51,13 @@ router.post("/", async (req, res) => {
     return res.status(400).json({
       message: "Email is required"
     });
+
+  // Only ONE Principal is allowed
+  if (role === "principal" && (await User.exists({ role: "principal" }))) {
+    return res.status(400).json({
+      message: "A Principal already exists"
+    });
+  }
 
   // Only ONE HOD is allowed per department
   if (role === "hod" && (await User.exists({ role: "hod", department }))) {
@@ -78,7 +82,7 @@ router.post("/", async (req, res) => {
       usn: usn || undefined,
       password: await bcrypt.hash(password, 10),
       role,
-      department,
+      department: role === "principal" ? undefined : department,
       semester: role === "student" ? semester : undefined,
       canPublishCollegeWide: role === "hod" ? !!canPublishCollegeWide : false,
     });
@@ -105,7 +109,10 @@ router.patch("/:id", async (req, res) => {
 
   if (typeof req.body.isActive === "boolean")
     user.isActive = req.body.isActive;
-  if (["approved", "rejected"].includes(req.body.status)) user.status = req.body.status;
+
+  // approve / reject a student registration
+  if (["approved", "rejected"].includes(req.body.status))
+    user.status = req.body.status;
 
   await user.save();
 

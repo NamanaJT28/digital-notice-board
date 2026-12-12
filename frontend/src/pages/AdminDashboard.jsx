@@ -14,7 +14,7 @@ export default function AdminDashboard() {
       <Navbar />
       <main className="container">
         <section className="card welcome">
-          <h2>Principal / Admin Portal</h2>
+          <h2>Admin Portal</h2>
           <p className="muted">Manage notices across all departments, departments and user accounts.</p>
         </section>
         <div className="tabs main-tabs">
@@ -25,8 +25,7 @@ export default function AdminDashboard() {
         {view === "notices" && <NoticeManager user={user} />}
         {view === "departments" && <Departments />}
         {view === "users" && <Users />}
-         {view === "approvals" && <StudentApprovals />}
-
+        {view === "approvals" && <StudentApprovals />}
       </main>
     </>
   );
@@ -101,6 +100,7 @@ function Users() {
       <form className="user-form" onSubmit={add}>
         <select value={f.role} onChange={(e) => set("role", e.target.value)}>
           <option value="hod">HOD</option>
+          <option value="principal">Principal</option>
           <option value="teacher">Teacher</option>
           <option value="student">Student</option>
         </select>
@@ -113,10 +113,12 @@ function Users() {
           </>
         )}
         <PasswordInput required minLength={6} placeholder="Initial password" value={f.password} onChange={(e) => set("password", e.target.value)} />
-        <select required value={f.department} onChange={(e) => set("department", e.target.value)}>
-          <option value="">Department</option>
-          {depts.map((d) => <option key={d._id} value={d._id}>{d.code}</option>)}
-        </select>
+        {f.role !== "principal" && (
+          <select required value={f.department} onChange={(e) => set("department", e.target.value)}>
+            <option value="">Department</option>
+            {depts.map((d) => <option key={d._id} value={d._id}>{d.code}</option>)}
+          </select>
+        )}
         {f.role === "hod" && (
           <label className="check">
             <input type="checkbox" checked={f.canPublishCollegeWide} onChange={(e) => set("canPublishCollegeWide", e.target.checked)} />
