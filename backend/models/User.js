@@ -11,6 +11,8 @@ const userSchema = new mongoose.Schema(
     semester: { type: Number },
     canPublishCollegeWide: { type: Boolean, default: false }, // for HODs
     isActive: { type: Boolean, default: true },
+     status: { type: String, enum: ["pending", "approved", "rejected"], default: "approved" },
+
   },
   { timestamps: true }
 );
