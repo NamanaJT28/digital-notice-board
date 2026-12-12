@@ -8,9 +8,12 @@ const { protect, allow } = require("../middleware/auth");
 router.use(protect, allow("admin"));
 
 router.get("/", async (req, res) => {
+  
   const filter = req.query.role
     ? { role: req.query.role }
     : { role: { $ne: "admin" } };
+  if (req.query.status) filter.status = req.query.status;
+
 
   const users = await User.find(filter)
     .select("-password")
@@ -102,6 +105,7 @@ router.patch("/:id", async (req, res) => {
 
   if (typeof req.body.isActive === "boolean")
     user.isActive = req.body.isActive;
+  if (["approved", "rejected"].includes(req.body.status)) user.status = req.body.status;
 
   await user.save();
 
