@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 
 const HOME = { student: "/student", teacher: "/teacher", hod: "/hod", admin: "/admin" };
+const SEMESTERS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
 const EMPTY = { role: "student", name: "", usn: "", email: "", semester: "", department: "", password: "", confirm: "" };
 
 export default function Register() {
@@ -16,6 +17,7 @@ export default function Register() {
   const [needsAdmin, setNeedsAdmin] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [doneMsg, setDoneMsg] = useState(""); // shown after a student registers (waiting for approval)
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
@@ -30,6 +32,12 @@ export default function Register() {
     setBusy(true);
     try {
       const { confirm, ...payload } = f;
+      if (f.role === "student") {
+        // students are saved as "pending"; they log in only after the Principal/Admin approves
+        const { data } = await api.post("/auth/register-student", payload);
+        setDoneMsg(data.message);
+        return;
+      }
       const user = await register(payload); // saved in MongoDB, then logged in
       navigate(HOME[user.role]);
     } catch (err) {
@@ -38,6 +46,18 @@ export default function Register() {
       setBusy(false);
     }
   };
+
+  if (doneMsg) {
+    return (
+      <AuthShell>
+        <div className="auth-form">
+          <h1>Registration submitted</h1>
+          <p className="muted">{doneMsg}</p>
+          <Link className="btn btn-primary btn-block" to="/login">Go to login</Link>
+        </div>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell>
@@ -68,13 +88,22 @@ export default function Register() {
             <label>USN (optional)
               <input value={f.usn} onChange={(e) => set("usn", e.target.value)} placeholder="1AB21CS001" />
             </label>
+            <label>Branch
+              <select required value={f.department} onChange={(e) => set("department", e.target.value)}>
+                <option value="">Select branch</option>
+                {depts.map((d) => <option key={d._id} value={d._id}>{d.name} ({d.code})</option>)}
+              </select>
+            </label>
             <label>Semester
-              <input required type="number" min="1" max="8" value={f.semester} onChange={(e) => set("semester", e.target.value)} />
+              <select required value={f.semester} onChange={(e) => set("semester", e.target.value)}>
+                <option value="">Select semester</option>
+                {SEMESTERS.map((label, i) => <option key={label} value={i + 1}>{label} Semester</option>)}
+              </select>
             </label>
           </>
         )}
 
-        {f.role !== "admin" && (
+        {f.role !== "admin" && f.role !== "student" && (
           <label>Department
             <select required value={f.department} onChange={(e) => set("department", e.target.value)}>
               <option value="">Select department</option>
