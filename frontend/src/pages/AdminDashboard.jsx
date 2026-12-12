@@ -4,6 +4,7 @@ import api, { errMsg } from "../api";
 import { useAuth } from "../context/AuthContext.jsx";
 import Navbar from "../components/Navbar.jsx";
 import NoticeManager from "../components/NoticeManager.jsx";
+import StudentApprovals from "../components/StudentApprovals.jsx";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -17,13 +18,15 @@ export default function AdminDashboard() {
           <p className="muted">Manage notices across all departments, departments and user accounts.</p>
         </section>
         <div className="tabs main-tabs">
-          {["notices", "departments", "users"].map((v) => (
+          {["notices", "departments", "users", "approvals"].map((v) => (
             <button key={v} className={`tab ${view === v ? "tab-on" : ""}`} onClick={() => setView(v)}>{v}</button>
           ))}
         </div>
         {view === "notices" && <NoticeManager user={user} />}
         {view === "departments" && <Departments />}
         {view === "users" && <Users />}
+         {view === "approvals" && <StudentApprovals />}
+
       </main>
     </>
   );
