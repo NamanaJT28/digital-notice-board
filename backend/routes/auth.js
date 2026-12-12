@@ -20,6 +20,7 @@ router.post("/register", async (req, res) => {
     if (!name || !name.trim()) return res.status(400).json({ message: "Name is required" });
     if (!password || password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
     if (!["student", "teacher", "hod", "admin"].includes(role)) return res.status(400).json({ message: "Choose a valid role" });
+if (role === "student") return res.status(400).json({ message: "Students must register from the student registration form" });
 
     if (role === "admin" && (await User.exists({ role: "admin" }))) {
       return res.status(403).json({ message: "An admin already exists. Ask the admin to create your account." });
@@ -55,7 +56,33 @@ router.post("/register", async (req, res) => {
     res.status(400).json({ message: e.code === 11000 ? "This Email or USN is already registered" : e.message });
   }
 });
+// POST /api/auth/register-student -> the SERVER sets role = "student" and status = "pending"
+router.post("/register-student", async (req, res) => {
+  try {
+    const { name, email, usn, password, department, semester } = req.body;
+    if (!name || !name.trim()) return res.status(400).json({ message: "Name is required" });
+    if (!email || !email.trim()) return res.status(400).json({ message: "Email is required" });
+    if (!password || password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
+    if (!department) return res.status(400).json({ message: "Select your branch" });
+    if (!(await Department.exists({ _id: department }))) return res.status(400).json({ message: "Branch not found" });
+    const sem = Number(semester);
+    if (!(Number.isInteger(sem) && sem >= 1 && sem <= 8)) return res.status(400).json({ message: "Select your semester (1 to 8)" });
 
+    await User.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      usn: usn && usn.trim() ? usn.trim().toUpperCase() : undefined,
+      password: await bcrypt.hash(password, 10),
+      role: "student",
+      status: "pending",
+      department,
+      semester: sem,
+    });
+    res.status(201).json({ message: "Registration submitted. You can log in after the Principal/Admin approves your account." });
+  } catch (e) {
+    res.status(400).json({ message: e.code === 11000 ? "This Email or USN is already registered" : e.message });
+  }
+});
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   const { identifier, password, role } = req.body;
@@ -73,7 +100,12 @@ router.post("/login", async (req, res) => {
     const names = { admin: "Principal", hod: "HOD", teacher: "Teacher", student: "Student" };
     return res.status(403).json({ message: `This account is not a ${names[role]} account. Choose the correct login tab.` });
   }
-
+if (user.role === "student" && user.status === "pending") {
+    return res.status(403).json({ message: "Your registration is pending. Please wait for the Principal/Admin to approve your account." });
+  }
+  if (user.role === "student" && user.status === "rejected") {
+    return res.status(403).json({ message: "Your registration was rejected by the Principal/Admin. Please contact the college office." });
+  }
   res.json({ token: signToken(user), user: user.toSafeJSON() });
 });
 
