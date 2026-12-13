@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar.jsx";
 import NoticeManager from "../components/NoticeManager.jsx";
 import Messages from "../components/Messages.jsx";
 
-const TABS = ["Notices", "Messages"];
+const TABS = ["Notices"];
 
 export default function PrincipalDashboard() {
   const { user } = useAuth();
