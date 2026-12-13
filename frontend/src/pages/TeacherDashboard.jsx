@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import Navbar from "../components/Navbar.jsx";
 import NoticeCard from "../components/NoticeCard.jsx";
 import NoticeManager from "../components/NoticeManager.jsx";
-import Messages from "../components/Messages.jsx";
+
 import { CATEGORIES, iconFor, daysLeft, expiryLabel } from "../utils";
 
 const TABS = ["Notices", "My notices", "My Department", "Messages"];
