@@ -77,7 +77,7 @@ function Users() {
   const [users, setUsers] = useState([]);
   const [depts, setDepts] = useState([]);
   const [f, setF] = useState(EMPTY);
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const hasPrincipal = users.some((u) => u.role === "principal"); // only ONE Principal is allowed
   const load = () => api.get("/users").then((r) => setUsers(r.data));
   useEffect(() => { load(); api.get("/departments").then((r) => setDepts(r.data)); }, []);
 
@@ -100,7 +100,7 @@ function Users() {
       <form className="user-form" onSubmit={add}>
         <select value={f.role} onChange={(e) => set("role", e.target.value)}>
           <option value="hod">HOD</option>
-          <option value="principal">Principal</option>
+          {!hasPrincipal && <option value="principal">Principal</option>}
           <option value="teacher">Teacher</option>
           <option value="student">Student</option>
         </select>
