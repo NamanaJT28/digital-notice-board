@@ -28,7 +28,7 @@ export default function TeacherDashboard() {
           ))}
         </div>
 
-        {view === "Notices" ? <Notices user={user} /> : view === "My notices" ? <NoticeManager user={user} /> : view === "Messages" ? <Messages user={user} /> : <People />}
+       {view === "Notices" ? <Notices user={user} /> : view === "My notices" ? <NoticeManager user={user} /> : <People />}
       </main>
     </>
   );
