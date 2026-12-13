@@ -7,7 +7,7 @@ import NoticeManager from "../components/NoticeManager.jsx";
 
 import { CATEGORIES, iconFor, daysLeft, expiryLabel } from "../utils";
 
-const TABS = ["Notices", "My notices", "My Department", "Messages"];
+const TABS = ["Notices", "My notices", "My Department"];
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
